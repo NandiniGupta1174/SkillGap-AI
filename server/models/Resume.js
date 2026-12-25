@@ -33,6 +33,14 @@ const resumeSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    parsedText: {
+  type: String,
+  default: "",
+},
+totalPages: {
+  type: Number,
+  default: 0,
+},
   },
   {
     timestamps: true,
