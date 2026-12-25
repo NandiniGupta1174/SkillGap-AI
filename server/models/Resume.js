@@ -41,6 +41,18 @@ totalPages: {
   type: Number,
   default: 0,
 },
+extractedSkills: {
+  type: mongoose.Schema.Types.Mixed,
+  default: {},
+},
+atsScore: {
+  type: Number,
+  default: 0,
+},
+atsBreakdown: {
+  type: mongoose.Schema.Types.Mixed,
+  default: {},
+},
   },
   {
     timestamps: true,
