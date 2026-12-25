@@ -1,44 +1,36 @@
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import AuthLayout from "../components/auth/AuthLayout";
-import API from "../services/api";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+    setError("");
+    setLoading(true);
 
     try {
-      setLoading(true);
-
-      const { data } = await API.post("/auth/login", {
-        email,
+      await login({
+        email: email.trim(),
         password,
       });
 
-      // Save JWT Token
-      localStorage.setItem("token", data.token);
+      navigate("/dashboard", { replace: true });
 
-      // Save User
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      alert("Login Successful!");
-
-      navigate("/dashboard");
-    } catch (error) {
-      alert(
-        error.response?.data?.message || "Login Failed"
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Invalid email or password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -46,90 +38,89 @@ function Login() {
   };
 
   return (
-    <AuthLayout>
-      <div
-        className="w-full max-w-md rounded-3xl p-10 shadow-2xl"
-        style={{
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-        }}
-      >
-        <h2
-          className="text-4xl font-bold text-center"
-          style={{ color: "var(--text)" }}
-        >
-          Welcome Back
-        </h2>
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-10">
 
-        <p
-          className="text-center mt-3"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          Login to continue your SkillGap AI journey
-        </p>
+      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8 shadow-2xl">
 
-        <form
-          onSubmit={handleLogin}
-          className="mt-10 space-y-6"
-        >
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-            className="w-full p-4 rounded-xl outline-none"
-            style={{
-              background: "var(--bg)",
-              border: "1px solid var(--border)",
-              color: "var(--text)",
-            }}
-          />
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-white">
+            SkillGap AI
+          </h1>
 
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-            className="w-full p-4 rounded-xl outline-none"
-            style={{
-              background: "var(--bg)",
-              border: "1px solid var(--border)",
-              color: "var(--text)",
-            }}
-          />
+          <p className="mt-2 text-sm text-slate-400">
+            Welcome back! Login to continue.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-300">
+              Email Address
+            </label>
+
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-300">
+              Password
+            </label>
+
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 rounded-xl font-semibold text-white transition-all duration-300"
-            style={{
-              background:
-                "linear-gradient(135deg,#7C3AED,#06B6D4)",
-            }}
+            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
-        <p
-          className="text-center mt-6"
-          style={{ color: "var(--text-secondary)" }}
-        >
+        <p className="mt-6 text-center text-sm text-slate-400">
           Don't have an account?{" "}
-          <span
-            onClick={() => navigate("/signup")}
-            className="cursor-pointer font-semibold"
-            style={{ color: "#7C3AED" }}
+          <Link
+            to="/signup"
+            className="font-semibold text-blue-400 hover:text-blue-300"
           >
             Sign Up
-          </span>
+          </Link>
         </p>
+
+        <div className="mt-6 text-center">
+          <Link
+            to="/"
+            className="text-sm text-slate-500 hover:text-white"
+          >
+            ← Back to Home
+          </Link>
+        </div>
+
       </div>
-    </AuthLayout>
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+
 import {
   HiOutlineDocumentArrowUp,
   HiOutlineCpuChip,
@@ -14,7 +15,8 @@ const steps = [
   {
     icon: <HiOutlineCpuChip size={34} />,
     title: "AI Analysis",
-    description: "Our AI analyzes your resume and compares it with job roles.",
+    description:
+      "Our AI analyzes your resume and compares it with job roles.",
   },
   {
     icon: <HiOutlineChartBar size={34} />,
@@ -24,18 +26,19 @@ const steps = [
   {
     icon: <HiOutlineAcademicCap size={34} />,
     title: "Learning Roadmap",
-    description: "Receive a personalized roadmap with courses and projects.",
+    description:
+      "Receive a personalized roadmap with courses and projects.",
   },
 ];
 
 function HowItWorks() {
   return (
     <section
+      id="how-it-works"
       className="py-24 px-6"
       style={{ background: "var(--bg)" }}
     >
       <div className="max-w-7xl mx-auto text-center">
-
         <h2
           className="text-5xl font-bold"
           style={{ color: "var(--text)" }}
@@ -87,7 +90,6 @@ function HowItWorks() {
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );

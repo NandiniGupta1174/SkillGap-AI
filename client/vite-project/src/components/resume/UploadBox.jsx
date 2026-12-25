@@ -1,6 +1,51 @@
-import { HiOutlineCloudArrowUp } from "react-icons/hi2";
+
+import { useState } from "react";
+import { HiOutlineCloudArrowUp, HiOutlineDocumentCheck, HiOutlineXMark } from "react-icons/hi2";
 
 function UploadBox() {
+  const [file, setFile] = useState(null);
+  const [error, setError] = useState("");
+
+  const handleFileChange = (event) => {
+    const selectedFile = event.target.files?.[0];
+
+    if (!selectedFile) return;
+
+    const allowedTypes = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+
+    const extension = selectedFile.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "doc", "docx"].includes(extension) ||
+        !allowedTypes.includes(selectedFile.type)) {
+      setError("Please select a valid PDF, DOC, or DOCX file.");
+      setFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      setError("File size must be less than 5 MB.");
+      setFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setError("");
+    setFile(selectedFile);
+  };
+
+  const removeFile = () => {
+    setFile(null);
+    setError("");
+
+    const input = document.getElementById("resume-upload");
+    if (input) input.value = "";
+  };
+
   return (
     <div
       className="rounded-3xl p-10 border-2 border-dashed transition-all duration-300 hover:scale-[1.01]"
@@ -21,20 +66,14 @@ function UploadBox() {
           <HiOutlineCloudArrowUp size={40} />
         </div>
 
-        <h2
-          className="text-3xl font-bold"
-          style={{ color: "var(--text)" }}
-        >
+        <h2 className="text-3xl font-bold" style={{ color: "var(--text)" }}>
           Upload Your Resume
         </h2>
 
-        <p
-          className="mt-3"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          Drag & drop your resume here or click the button below.
+        <p className="mt-3" style={{ color: "var(--text-secondary)" }}>
+          Select your resume to begin your career analysis.
           <br />
-          Supported formats: PDF, DOC, DOCX
+          Supported formats: PDF, DOC, DOCX (Maximum 5 MB)
         </p>
 
         <input
@@ -42,6 +81,7 @@ function UploadBox() {
           accept=".pdf,.doc,.docx"
           className="hidden"
           id="resume-upload"
+          onChange={handleFileChange}
         />
 
         <label
@@ -53,6 +93,41 @@ function UploadBox() {
         >
           Choose Resume
         </label>
+
+        {error && (
+          <p className="mt-5 text-red-500 font-medium" role="alert">
+            {error}
+          </p>
+        )}
+
+        {file && (
+          <div
+            className="mt-6 p-4 rounded-xl border flex items-center gap-3 w-full max-w-md text-left"
+            style={{
+              background: "var(--bg)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <HiOutlineDocumentCheck size={28} className="text-green-500" />
+
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold truncate">{file.name}</p>
+              <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+                {(file.size / 1024).toFixed(1)} KB
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={removeFile}
+              aria-label="Remove selected resume"
+              className="text-red-500"
+            >
+              <HiOutlineXMark size={23} />
+            </button>
+          </div>
+        )}
+
       </div>
     </div>
   );

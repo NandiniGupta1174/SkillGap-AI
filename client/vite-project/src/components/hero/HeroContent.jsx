@@ -1,8 +1,12 @@
+
 import { motion } from "framer-motion";
 import { HiArrowRight } from "react-icons/hi";
+import { useNavigate } from "react-router-dom";
 import Button from "../Button";
 
 function HeroContent() {
+  const navigate = useNavigate();
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -60 }}
@@ -29,7 +33,9 @@ function HeroContent() {
       >
         Bridge Your
         <br />
-        <span style={{ color: "var(--primary)" }}>Skill Gap</span>
+        <span style={{ color: "var(--primary)" }}>
+          Skill Gap
+        </span>
         {" "}with AI
       </h1>
 
@@ -45,18 +51,30 @@ function HeroContent() {
 
       {/* Buttons */}
       <div className="mt-10 flex flex-wrap gap-5">
-        <Button>
+
+        <Button
+          onClick={() => navigate("/resume-analyzer")}
+        >
           Upload Resume
         </Button>
 
-        <Button variant="secondary">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            document
+              .getElementById("how-it-works")
+              ?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
           Watch Demo
           <HiArrowRight className="inline ml-2" />
         </Button>
+
       </div>
 
       {/* Stats */}
       <div className="flex gap-12 mt-12 flex-wrap">
+
         <div>
           <h2
             className="text-3xl font-bold"
@@ -64,7 +82,6 @@ function HeroContent() {
           >
             10K+
           </h2>
-
           <p style={{ color: "var(--text-secondary)" }}>
             Students
           </p>
@@ -77,7 +94,6 @@ function HeroContent() {
           >
             95%
           </h2>
-
           <p style={{ color: "var(--text-secondary)" }}>
             ATS Accuracy
           </p>
@@ -90,11 +106,11 @@ function HeroContent() {
           >
             500+
           </h2>
-
           <p style={{ color: "var(--text-secondary)" }}>
             Career Paths
           </p>
         </div>
+
       </div>
     </motion.div>
   );
