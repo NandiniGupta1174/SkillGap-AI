@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   HiOutlineArrowLeft,
@@ -19,6 +20,8 @@ function ResumeAnalyzer() {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
+  const [analysis, setAnalysis] = useState(null);
+
   const handleLogout = () => {
     logout();
     navigate("/login");
@@ -36,7 +39,6 @@ function ResumeAnalyzer() {
 
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 mb-12">
-
           <div>
             <Link to="/" className="text-2xl font-bold">
               <span className="text-purple-500">SkillGap</span>
@@ -52,7 +54,6 @@ function ResumeAnalyzer() {
           </div>
 
           <div className="flex items-center gap-3">
-
             <Link
               to="/dashboard"
               className="flex items-center gap-2 px-4 py-2 rounded-xl border hover:opacity-80 transition"
@@ -69,13 +70,11 @@ function ResumeAnalyzer() {
               <HiOutlineArrowRightOnRectangle size={20} />
               Logout
             </button>
-
           </div>
         </header>
 
-        {/* Page Heading */}
+        {/* Heading */}
         <section className="mb-10">
-
           <div className="flex items-center gap-3 mb-4">
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center text-white"
@@ -108,10 +107,7 @@ function ResumeAnalyzer() {
             }}
           >
             <div className="flex items-center gap-2 mb-2">
-              <HiOutlineSparkles
-                size={22}
-                className="text-purple-500"
-              />
+              <HiOutlineSparkles size={22} className="text-purple-500" />
 
               <h2 className="text-xl font-semibold">
                 Discover Your Career Potential
@@ -119,28 +115,24 @@ function ResumeAnalyzer() {
             </div>
 
             <p style={{ color: "var(--text-secondary)" }}>
-              Upload your resume to begin. SkillGap AI is designed
-              to help you understand your ATS score, identify missing
-              skills, explore job matches, and create a learning roadmap.
+              Upload your resume to understand your ATS score,
+              identify missing skills, explore job matches,
+              and create a learning roadmap.
             </p>
           </div>
-
         </section>
 
-        {/* Resume Upload */}
+        {/* Upload */}
         <section className="mb-10">
-
           <h2 className="text-2xl font-bold mb-5">
             1. Upload Your Resume
           </h2>
 
-          <UploadBox />
-
+          <UploadBox onAnalysisComplete={setAnalysis} />
         </section>
 
-        {/* Analysis Results */}
+        {/* Results */}
         <section>
-
           <h2 className="text-2xl font-bold mb-2">
             2. Your Resume Analysis
           </h2>
@@ -152,18 +144,47 @@ function ResumeAnalyzer() {
             Review your resume insights and career recommendations.
           </p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {!analysis ? (
+            <div
+              className="rounded-2xl border p-8 text-center"
+              style={{
+                background: "var(--surface)",
+                borderColor: "var(--border)",
+              }}
+            >
+              <HiOutlineSparkles className="mx-auto text-4xl text-purple-500 mb-3" />
 
-            <ATSScoreCard />
+              <h3 className="text-lg font-semibold">
+                No Analysis Available Yet
+              </h3>
 
-            <SkillGapCard />
+              <p
+                className="mt-2"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                Upload your resume and click Analyze Resume
+                to see your results here.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ATSScoreCard
+                data={analysis.ats}
+              />
 
-            <JobMatchCard />
+              <SkillGapCard
+                data={analysis.skillGap}
+              />
 
-            <LearningRoadmap />
+              <JobMatchCard
+                data={analysis.jobMatch}
+              />
 
-          </div>
-
+              <LearningRoadmap
+                data={analysis.roadmap}
+              />
+            </div>
+          )}
         </section>
 
         {/* Footer */}

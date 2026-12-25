@@ -1,10 +1,6 @@
-function JobMatchCard() {
-  const jobs = [
-    { role: "Software Engineer", match: "95%" },
-    { role: "Frontend Developer", match: "91%" },
-    { role: "Full Stack Developer", match: "88%" },
-    { role: "React Developer", match: "84%" },
-  ];
+
+function JobMatchCard({ data }) {
+  const percentage = data?.matchPercentage ?? 0;
 
   return (
     <div
@@ -14,31 +10,64 @@ function JobMatchCard() {
         border: "1px solid var(--border)",
       }}
     >
-      <h2
-        className="text-2xl font-bold mb-6"
-        style={{ color: "var(--text)" }}
-      >
-        Job Matches
+      <h2 className="text-2xl font-bold mb-6" style={{ color: "var(--text)" }}>
+        Job Match Analysis
       </h2>
 
-      <div className="space-y-4">
-        {jobs.map((job) => (
-          <div
-            key={job.role}
-            className="flex justify-between items-center"
-          >
-            <span style={{ color: "var(--text)" }}>
-              {job.role}
-            </span>
+      <div className="text-center mb-6">
+        <p className="text-5xl font-bold" style={{ color: "var(--primary)" }}>
+          {percentage}%
+        </p>
 
+        <p className="mt-2" style={{ color: "var(--text-secondary)" }}>
+          Overall Job Match
+        </p>
+
+        <p className="mt-3 font-semibold">
+          {data?.recommendation || "Upload your resume to get a job match."}
+        </p>
+      </div>
+
+      <h3 className="font-semibold mb-3">Matched Skills</h3>
+
+      <div className="flex flex-wrap gap-2">
+        {data?.matchedSkills?.length > 0 ? (
+          data.matchedSkills.map((skill) => (
             <span
-              className="font-bold"
-              style={{ color: "var(--primary)" }}
+              key={skill}
+              className="rounded-full px-3 py-2 text-sm"
+              style={{
+                background: "rgba(34,197,94,0.15)",
+                color: "#16a34a",
+              }}
             >
-              {job.match}
+              {skill}
             </span>
-          </div>
-        ))}
+          ))
+        ) : (
+          <p className="text-sm">No matched skills available.</p>
+        )}
+      </div>
+
+      <h3 className="font-semibold mt-5 mb-3">Skills to Improve</h3>
+
+      <div className="flex flex-wrap gap-2">
+        {data?.missingSkills?.length > 0 ? (
+          data.missingSkills.map((skill) => (
+            <span
+              key={skill}
+              className="rounded-full px-3 py-2 text-sm"
+              style={{
+                background: "rgba(239,68,68,0.12)",
+                color: "#dc2626",
+              }}
+            >
+              {skill}
+            </span>
+          ))
+        ) : (
+          <p className="text-sm">No missing skills available.</p>
+        )}
       </div>
     </div>
   );

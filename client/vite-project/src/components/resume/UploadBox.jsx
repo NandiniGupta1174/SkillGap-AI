@@ -6,12 +6,24 @@ import {
 } from "react-icons/hi2";
 import API from "../../services/api";
 
-function UploadBox() {
+function UploadBox({ onAnalysisComplete }) {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+
+  // Demo target role: Full Stack Developer
+  const requiredSkills = [
+    "JavaScript",
+    "React",
+    "Node.js",
+    "MongoDB",
+    "Express.js",
+    "Python",
+    "AWS",
+    "Docker",
+  ];
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files?.[0];
@@ -64,7 +76,7 @@ function UploadBox() {
       const resumeId = resume?._id || resume?.id;
 
       if (!resumeId) {
-        throw new Error("Resume uploaded, but its ID was not returned. Check the upload API response.");
+        throw new Error("Resume ID was not returned by the server.");
       }
 
       // 2. Parse resume
@@ -80,18 +92,58 @@ function UploadBox() {
         `/resumes/${resumeId}/ats`
       );
 
-      setResult({
-        ...atsResponse.data.atsResult,
-        skills: skillsResponse.data.skills,
-      });
+      // 5. Calculate skill gap
+      const skillGapResponse = await API.post(
+        `/resumes/${resumeId}/skill-gap`,
+        { requiredSkills }
+      );
 
-      setMessage("Resume analyzed successfully!");
+      // 6. Calculate job match
+      const jobMatchResponse = await API.post(
+        `/resumes/${resumeId}/job-match`,
+        { requiredSkills }
+      );
+
+      // 7. Generate learning roadmap
+      const missingSkills =
+        skillGapResponse.data.skillGap.missingSkills;
+
+      let roadmap = [];
+
+      if (missingSkills.length > 0) {
+        const roadmapResponse = await API.post(
+          "/resumes/learning-roadmap",
+          { missingSkills }
+        );
+
+        roadmap = roadmapResponse.data.roadmap;
+      }
+
+      // Collect all results
+      const analysisData = {
+        ats: atsResponse.data.atsResult,
+        skills: skillsResponse.data.skills,
+        skillGap: skillGapResponse.data.skillGap,
+        jobMatch: jobMatchResponse.data.jobMatch,
+        roadmap,
+      };
+
+      setResult(analysisData);
+
+      // Send results to ResumeAnalyzer page
+      if (onAnalysisComplete) {
+        onAnalysisComplete(analysisData);
+      }
+
+      setMessage("All resume analysis completed successfully!");
       setFile(null);
     } catch (err) {
+      console.error("Resume analysis error:", err);
+
       setError(
         err.response?.data?.message ||
         err.message ||
-        "Resume analysis failed."
+        "Resume analysis failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -100,6 +152,7 @@ function UploadBox() {
 
   return (
     <div className="rounded-2xl border border-gray-200 p-8 text-center shadow-sm">
+
       <HiOutlineCloudArrowUp className="mx-auto text-5xl text-purple-600" />
 
       <h2 className="mt-4 text-2xl font-bold">
@@ -108,6 +161,10 @@ function UploadBox() {
 
       <p className="mt-2 text-gray-500">
         Upload PDF, DOC, or DOCX (maximum 5 MB).
+      </p>
+
+      <p className="mt-2 text-sm text-purple-600">
+        Target role: Full Stack Developer
       </p>
 
       <input
@@ -150,17 +207,20 @@ function UploadBox() {
 
       {result && (
         <div className="mt-8 rounded-xl bg-purple-50 p-6 text-left">
+
           <h3 className="text-xl font-bold text-purple-800">
             ATS Analysis Result
           </h3>
 
           <p className="mt-3 text-4xl font-bold text-purple-600">
-            {result.score ?? 0}/100
+            {result.ats?.score ?? 0}/100
           </p>
 
-          <h4 className="mt-5 font-semibold">Score Breakdown</h4>
+          <h4 className="mt-5 font-semibold">
+            Score Breakdown
+          </h4>
 
-          {Object.entries(result.breakdown || {}).map(
+          {Object.entries(result.ats?.breakdown || {}).map(
             ([category, score]) => (
               <div
                 key={category}
@@ -174,17 +234,22 @@ function UploadBox() {
             )
           )}
 
-          <h4 className="mt-5 font-semibold">Improvement Suggestions</h4>
+          <h4 className="mt-5 font-semibold">
+            Improvement Suggestions
+          </h4>
 
-          {result.feedback?.length ? (
+          {result.ats?.feedback?.length ? (
             <ul className="mt-2 list-disc pl-5">
-              {result.feedback.map((item, index) => (
+              {result.ats.feedback.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2">Great job! No suggestions available.</p>
+            <p className="mt-2">
+              Great job! No suggestions available.
+            </p>
           )}
+
         </div>
       )}
     </div>
